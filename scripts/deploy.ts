@@ -1,20 +1,30 @@
-const { ethers } = require("hardhat");
+import { ethers } from "hardhat";
+
 async function main() {
-  // Get the first account from Hardhat node
+  // Get the first account from Hardhat node. This will be the deployer account.
   const [deployer] = await ethers.getSigners();
 
-  console.log("Deploying contracts with account:", deployer.address);
+  console.log("Deploying contracts with the account:", deployer.address);
 
-  // Get contract factory
+  // Get the contract factory for the "Voting" contract.
   const Voting = await ethers.getContractFactory("Voting");
 
-  // Deploy the contract (no .deployed() needed in Hardhat v3)
-  const voting = await Voting.deploy(); 
+  // Define candidate names. This assumes your constructor takes a string array.
+  const candidateNames = ["Alice", "Bob", "Charlie"];
 
-  console.log("Voting contract deployed at:", voting.targetAddress ?? voting.address);
+  // Deploy the contract with the candidate names.
+  // The .deploy() function handles the transaction and deployment.
+  const voting = await Voting.deploy(candidateNames);
+
+  // Wait for the contract to be fully deployed and mined.
+  await voting.deployed();
+
+  console.log("Voting contract deployed at:", voting.address);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
+// We recommend this pattern to be able to use async/await everywhere
+// and properly handle errors.
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
 });
