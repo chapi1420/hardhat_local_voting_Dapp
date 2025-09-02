@@ -4,3 +4,7 @@ cache/
 package-loxk.json
 typechain-types/
 package-lock.json
+npm install -D tailwindcss@latest postcss@latest autoprefixer@latest
+
+voting-dapp/package-lock.json
+voting-dapp/package.json
