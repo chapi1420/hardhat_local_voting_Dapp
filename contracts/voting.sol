@@ -4,45 +4,36 @@ pragma solidity ^0.8.20;
 contract Voting {
     struct Candidate {
         string name;
-        uint256 votes;
+        uint256 voteCount;
     }
 
-    address public admin;
     Candidate[] public candidates;
     mapping(address => bool) public hasVoted;
 
-    event Voted(address indexed voter, uint256 candidateIndex);
-    event CandidateAdded(string name);
-
-    modifier onlyAdmin() {
-        require(msg.sender == admin, "Only admin can call this");
-        _;
+    constructor(string[] memory _candidateNames) {
+        for (uint i = 0; i < _candidateNames.length; i++) {
+            candidates.push(Candidate({name: _candidateNames[i], voteCount: 0}));
+        }
     }
 
-    constructor() {
-        admin = msg.sender;
-    }
-
-    function addCandidate(string memory name) public onlyAdmin {
-        candidates.push(Candidate(name, 0));
-        emit CandidateAdded(name);
-    }
-
-    function vote(uint256 candidateIndex) public {
+    function vote(uint candidateIndex) public {
         require(!hasVoted[msg.sender], "Already voted");
         require(candidateIndex < candidates.length, "Invalid candidate");
 
-        candidates[candidateIndex].votes += 1;
+        candidates[candidateIndex].voteCount += 1;
         hasVoted[msg.sender] = true;
-        emit Voted(msg.sender, candidateIndex);
     }
 
-    function getVotes(uint256 candidateIndex) public view returns (uint256) {
+    function getCandidates() public view returns (string[] memory) {
+        string[] memory names = new string[](candidates.length);
+        for (uint i = 0; i < candidates.length; i++) {
+            names[i] = candidates[i].name;
+        }
+        return names;
+    }
+
+    function getVotes(uint candidateIndex) public view returns (uint256) {
         require(candidateIndex < candidates.length, "Invalid candidate");
-        return candidates[candidateIndex].votes;
-    }
-
-    function getCandidates() public view returns (Candidate[] memory) {
-        return candidates;
+        return candidates[candidateIndex].voteCount;
     }
 }
