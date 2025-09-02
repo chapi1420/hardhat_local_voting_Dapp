@@ -4,36 +4,35 @@ pragma solidity ^0.8.20;
 contract Voting {
     struct Candidate {
         string name;
-        uint256 voteCount;
+        uint voteCount;
     }
 
-    Candidate[] public candidates;
+    address public owner;
     mapping(address => bool) public hasVoted;
+    Candidate[] public candidates;
 
-    constructor(string[] memory _candidateNames) {
-        for (uint i = 0; i < _candidateNames.length; i++) {
-            candidates.push(Candidate({name: _candidateNames[i], voteCount: 0}));
+    constructor(string[] memory candidateNames) {
+        owner = msg.sender;
+        for (uint i = 0; i < candidateNames.length; i++) {
+            candidates.push(Candidate(candidateNames[i], 0));
         }
     }
 
-    function vote(uint candidateIndex) public {
-        require(!hasVoted[msg.sender], "Already voted");
+    function vote(uint candidateIndex) external {
+        require(!hasVoted[msg.sender], "You have already voted");
         require(candidateIndex < candidates.length, "Invalid candidate");
 
-        candidates[candidateIndex].voteCount += 1;
         hasVoted[msg.sender] = true;
+        candidates[candidateIndex].voteCount += 1;
     }
 
-    function getCandidates() public view returns (string[] memory) {
-        string[] memory names = new string[](candidates.length);
-        for (uint i = 0; i < candidates.length; i++) {
-            names[i] = candidates[i].name;
-        }
-        return names;
+    function getCandidate(uint index) external view returns (string memory, uint) {
+        require(index < candidates.length, "Invalid candidate");
+        Candidate memory c = candidates[index];
+        return (c.name, c.voteCount);
     }
 
-    function getVotes(uint candidateIndex) public view returns (uint256) {
-        require(candidateIndex < candidates.length, "Invalid candidate");
-        return candidates[candidateIndex].voteCount;
+    function getAllCandidates() external view returns (Candidate[] memory) {
+        return candidates;
     }
 }
